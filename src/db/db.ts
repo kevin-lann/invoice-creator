@@ -12,6 +12,7 @@ import {
   type ChargeNames,
   type ChargeTaxes,
 } from '../models/charges';
+import { COMPANY_NAME } from '../constants/constants';
 
 /**
  * Customer info, stored once per customer and referenced by invoices.
@@ -40,6 +41,8 @@ export type InvoiceRecord = {
   uuid: string;
   /** Payment status: paid or unpaid. */
   status: InvoiceStatus;
+  /** The business name printed in the invoice header. */
+  companyName: string;
   invoiceNo: string;
   date: string;
   /** FK -> customers.id */
@@ -173,5 +176,16 @@ db.version(6).stores({
     item.taxable = storedItemTaxable(item.taxable);
   });
 });
+
+// v7 gives every invoice its own company name. Invoices saved before it were
+// printed under the hardcoded name, so that is what they keep.
+db.version(7).stores({
+  customers: '++id, name, city, phone, email',
+  invoices: '++id, &uuid, status, invoiceNo, date, customerId, updatedAt',
+  items: '++id, invoiceId, name',
+}).upgrade(tx => tx.table<InvoiceRecord>('invoices').toCollection().modify(invoice => {
+  if (typeof invoice.companyName !== 'string')
+    invoice.companyName = COMPANY_NAME;
+}));
 
 export { db };

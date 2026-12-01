@@ -26,7 +26,7 @@ import { fromJson, toJson } from '../utils/jsonConverter'
 import HstToggle from '../components/HstToggle'
 import ResizeableTextArea from '../components/ResizeableTextArea'
 import UnpaidCustomerWarning from '../components/UnpaidCustomerWarning'
-import { COMPANY_NAME } from '../constants/constants'
+import { defaultCompanyName, rememberCompanyName } from '../utils/companyName'
 import { invoiceFileName } from '../utils/invoiceFileName'
 import { useAutosave } from '../hooks/useAutosave'
 import { currencyFormatter } from '../utils/currency'
@@ -204,6 +204,9 @@ function InvoiceEditor() {
       setValue('invoiceNo', getCurrentDate())
     if (!getValues('status'))
       setValue('status', DEFAULT_INVOICE_STATUS)
+    // Undefined, not blank: a name cleared on purpose stays cleared.
+    if (getValues('companyName') === undefined)
+      setValue('companyName', defaultCompanyName())
   }
   setDefaultsValues() 
 
@@ -403,7 +406,15 @@ function InvoiceEditor() {
                   />
                 </div>
                 <div className="text-align-right flex items-end flex-col gap-1">
-                  <h2 className="font-bold">{COMPANY_NAME}</h2>
+                  <input
+                    type="text"
+                    aria-label="Company name"
+                    className="h-[30px] w-full font-bold text-right text-slate-800 outline-none py-1 rounded-md hover:bg-slate-100 hover:px-2 placeholder:italic placeholder:text-gray-500 placeholder:font-normal"
+                    placeholder="Company Name"
+                    {...register("companyName", {
+                      onChange: e => rememberCompanyName(e.target.value),
+                    })}
+                  />
                   <p className="text-sm">Email: {contactInfo.email}</p>
                   <p className="text-sm">Phone: {contactInfo.phone}</p>
                   <p className="text-sm">Wechat ID: {contactInfo.weChatId}</p>
