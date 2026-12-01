@@ -6,6 +6,7 @@ import {
   type ChargeNames,
   type ChargeTaxes,
 } from './charges'
+import { COMPANY_NAME } from '../constants/constants'
 
 export const getCurrentDate = () => {
   const date = new Date();
@@ -35,6 +36,8 @@ export type Invoice = {
   uuid?: string,
   /** Payment status; absent on invoices saved before statuses existed. */
   status?: InvoiceStatus,
+  /** The business name printed in the invoice header. */
+  companyName: string,
   invoiceNo: string,
   date: string,
   customerInfo: {
@@ -68,6 +71,7 @@ export const storedItemTaxable = (taxable: unknown): boolean =>
 
 export const baseInvoice: Invoice = {
   status: DEFAULT_INVOICE_STATUS,
+  companyName: COMPANY_NAME,
   invoiceNo: getCurrentDate(),
   date: new Date().toDateString().slice(4),
   customerInfo: {

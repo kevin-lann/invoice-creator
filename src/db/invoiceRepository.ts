@@ -14,6 +14,7 @@ import {
   storedChargeTaxFlags,
 } from '../models/charges';
 import { parseInvoiceDate } from '../utils/invoiceDate';
+import { COMPANY_NAME } from '../constants/constants';
 import type { InvoiceStat } from '../utils/invoiceStats';
 
 /** A stored invoice re-joined with its customer and items. */
@@ -110,6 +111,7 @@ const toInvoice = (
 ): Invoice => ({
   uuid: invoice.uuid,
   status: storedStatus(invoice.status),
+  companyName: invoice.companyName ?? COMPANY_NAME,
   invoiceNo: invoice.invoiceNo,
   date: invoice.date,
   customerInfo: {
@@ -173,6 +175,7 @@ export async function saveInvoice(invoice: Invoice, id?: number): Promise<number
       status: isInvoiceStatus(invoice.status)
         ? invoice.status
         : storedStatus(existing?.status),
+      companyName: invoice.companyName ?? existing?.companyName ?? COMPANY_NAME,
       invoiceNo: invoice.invoiceNo ?? '',
       date: invoice.date ?? '',
       customerId,
@@ -381,6 +384,9 @@ export function normalizeImportedInvoice(parsed: unknown): Invoice | null {
   return {
     uuid: str(raw.uuid) || undefined,
     status: isInvoiceStatus(raw.status) ? raw.status : DEFAULT_INVOICE_STATUS,
+    // Files exported before invoices carried a company name were printed
+    // under the hardcoded one.
+    companyName: str(raw.companyName, COMPANY_NAME),
     invoiceNo: str(raw.invoiceNo),
     date: str(raw.date),
     customerInfo: {
